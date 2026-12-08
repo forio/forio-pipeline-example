@@ -9,7 +9,7 @@ lerna-debug.log*
 # deployment config (use ../notes/epicenter_credentials_local.md instead)
 cli/config.json
 
-# build output goes to ../target (git-ignored at the repo root)
+# Vite build output
 dist
 dist-ssr
 

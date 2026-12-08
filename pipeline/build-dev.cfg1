@@ -16,6 +16,13 @@
       "commands": ["npm", "run", "build"],
       "timeoutMinutes": 20
     },
-    { "objectType": "copy", "items": [{ "location": "MODEL" }] }
+    { "objectType": "clean" },
+    {
+      "objectType": "copy",
+      "items": [
+        { "location": "INTERFACE", "from": "dist" },
+        { "location": "MODEL" }
+      ]
+    }
   ]
 }

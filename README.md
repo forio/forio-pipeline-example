@@ -39,12 +39,11 @@ this repository into the project's `src/` directory, so the repository root *is*
   tests/         parity and browser tests
   update_notes/  reference material, discussion notes
   notes/         conversion guides; epicenter_credentials_local.md is git-ignored
-  target/        git-ignored local build output, same shape as Epicenter's target/
+  target/        git-ignored local model output for the File API deploy
 ```
 
-* `npm run build` (in `interface/`) writes to `../target/interface`, the folder
-  Epicenter serves at `/app/{account}/{project}/`.  Inside the pipeline's build
-  container the same path is `/target/interface`.
+* `npm run build` writes to `interface/dist/`. On Epicenter the pipeline copies its
+  contents to `target/interface`, which Epicenter serves at `/app/{account}/{project}/`.
 * `npm run build:model` copies `model/` to `target/model` locally; on the platform
   the pipeline's `copy` operation does the same.
 * Do **not** nest the npm project under `src/` in this repo: that would become
@@ -109,11 +108,11 @@ Run these from `interface/`.
 | Script                    | Description                                                              |
 | ------------------------- | ------------------------------------------------------------------------ |
 | `npm run dev`             | Launches Vite with React Fast‑refresh on **`localhost:8888`**            |
-| `npm run build`           | Type‑checks (`tsc -b`) then builds a production bundle into `../target/interface` |
+| `npm run build`           | Type‑checks (`tsc -b`) then builds a production bundle into `dist/` |
 | `npm run build:model`     | Copies `../model` to `../target/model`                                   |
 | `npm run preview`         | Serves the **built** bundle locally                                      |
 | `npm run lint`            | ESLint + TypeScript rules (`eslint.config.js`)                           |
-| `npm run deploy`          | Build, then upload `target/interface` and `target/model` with the File API (fast iteration loop) |
+| `npm run deploy`          | Build, then upload `dist/` to `target/interface` and the model to `target/model` |
 | `npm run pipeline -- …`   | Upload / run / list Epicenter pipeline configs (see below)               |
 | `npm run project -- …`    | One-time project setup: `create`, `access`, `web-access`, `git`, `git-status`, `info`, `files`, `rm` |
 | `npm run fixtures`        | Creates the test group (`pipeline-test`) and adds the users listed in the credentials file |
@@ -151,13 +150,13 @@ Every build afterwards:
 
 ```bash
 git push                                   # the pipeline builds what is on GitHub
-npm run pipeline -- run build              # git sync → npm ci → npm run build → copy model
+npm run pipeline -- run build              # sync, install, build, clean target, copy interface and model
 ```
 
-The config (`pipeline/build.cfg1`) runs four operations: `git` (syncs `src/` with
-`main`, discarding local changes), two `npm` steps in a Node 24 container with
-`/src` and `/target` mounted (working directory `/src/interface`), and `copy`
-`MODEL`.  `pipeline/build-dev.cfg1` is the same for the `develop` branch.
+The `build` pipeline syncs `src/` with `main`, then runs `npm ci` and
+`npm run build` in `/src/interface` with Node 24. Once the
+build succeeds, Clean empties the project target and Copy installs the staged
+interface and model. `build-dev` uses the same operations on `develop`.
 Pipeline configs live outside the git checkout; re-upload from `pipeline/` if
 `config/pipeline` is empty after a reset.
 

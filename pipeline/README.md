@@ -17,5 +17,16 @@ npm run pipeline -- list build          # audit history
 | `build-dev.cfg1`| `develop` | Builds the development branch.                  |
 | `sync.cfg1`     | `main`    | Git sync only (no build); used in the QA walkthrough to show `src/` filling up. |
 
-Each config: `git` sync (discards local changes on the platform) → `npm ci` →
-`npm run build` (Vite writes `/target/interface`) → `copy` `model/` → `target/model`.
+To recreate either build in the Dashboard, add these operations in order.
+
+| Operation | Settings |
+| --- | --- |
+| Git Synchronize | Branch `main` for `build`, or `develop` for `build-dev` |
+| NPM | Interface, Node 24, `npm ci` |
+| NPM | Interface, Node 24, `npm run build` |
+| Clean | Empty target after the build succeeds |
+| Copy | Interface from `dist` to the root, plus Model from root to root. Leave root path fields blank. |
+
+The served entry point is `target/interface/index.html`. Its assets sit alongside
+it in `assets/`, and the workbook and context belong in `target/model/`.
+The `sync` pipeline ends after Git Synchronize and leaves target untouched.

@@ -33,11 +33,8 @@ repository into `src/`, so:
 * Do **not** nest `src/interface` inside the repository: that would become
   `src/src/interface` on the platform and the pipeline's build container
   (working directory `/src/interface`) would not find `package.json`.
-* Vite writes to `../target/interface` with `emptyOutDir: true` and
-  `base: './'`; inside the build container the same path is
-  `/target/interface`.  `npm run build:model` copies `../model` to
-  `../target/model` locally (the pipeline's `copy` step does it on the
-  platform).
+* Vite writes to `interface/dist/`. In the pipeline this is `/src/interface/dist`.
+  After the build, Clean empties target and Copy installs the interface and model.
 * `target/interface` is what `/app/{account}/{project}/` serves and
   `target/model/<file>` is what runs; the File API paths are
   `target/interface`, `target/model` (there is no top-level `interface/`).
@@ -63,26 +60,14 @@ repository into `src/`, so:
 Config = JSON file `config/pipeline/<name>.cfg1` on the project (keep a copy
 in `pipeline/` in git):
 
-```json
-{
-  "auditRetentionCount": 20,
-  "operations": [
-    { "objectType": "git",  "branch": "main", "confirmed": true },
-    { "objectType": "npm",  "nodeVersion": "v24", "directory": "interface",
-      "commands": ["npm", "ci"], "timeoutMinutes": 20 },
-    { "objectType": "npm",  "nodeVersion": "v24", "directory": "interface",
-      "commands": ["npm", "run", "build"], "timeoutMinutes": 20 },
-    { "objectType": "copy", "items": [{ "location": "MODEL" }] }
-  ]
-}
-```
+See the [build config](../pipeline/build.cfg1) and its [Dashboard settings](../pipeline/README.md).
 
 | Operation | Notes |
 |---|---|
 | `git` | Synchronises `src/` with the remote branch, discarding local changes; `confirmed: true` is required. Points `src/` at that branch from then on. |
 | `npm` | Runs **one argv command** in a Node container (`nvm` versions `v24`, `v16`) with `/src` and `/target` mounted; working dir `/src/interface` (or `proxy`). Network access works. Use one `npm` operation per command. Timeout 1–60 minutes (default 15). |
 | `copy` | `src/<location>[/from]` → `target/<location>[/to]`, locations `INTERFACE`, `PROXY`, `MODEL`, `DATA`. |
-| `clean` | Empties `target/`; avoid it, a failed build would leave the site empty. |
+| `clean` | Empties `target/`. Place it after the staged build and immediately before Copy. |
 | `configure` | Creates vaults/personas. |
 
 API: upload the config with `POST /file/config/pipeline` (multipart; **delete

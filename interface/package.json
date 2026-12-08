@@ -12,7 +12,7 @@
     "postinstall": "patch-package",
     "build:model": "tsx cli/copy-model.ts",
     "deploy:model": "tsx cli/deploy.ts ../target/model target/model",
-    "deploy:interface": "tsx cli/deploy.ts ../target/interface target/interface",
+    "deploy:interface": "tsx cli/deploy.ts dist target/interface",
     "deploy": "npm-run-all build build:model deploy:*",
     "pipeline": "tsx cli/pipeline.ts",
     "project": "tsx cli/project.ts",
